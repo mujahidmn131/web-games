@@ -41,6 +41,9 @@
 -->
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Lesson 18: every inline-SVG icon system gets a base size rule — an
+     inline SVG with no width/height defaults to 300x150. */
+  .ic { width: 16px; height: 16px; vertical-align: -2px; }
   html, body { height: 100%; }
   body {
     background: #1a0b2e;
@@ -87,8 +90,6 @@
   .panelTitle { font-size: 12px; letter-spacing: 1px; color: #c9a7e8; text-transform: uppercase; }
   #nextFruit {
     width: 74px; height: 74px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 34px; font-weight: 800; color: #fff;
     background: radial-gradient(circle at 35% 30%, #ff8fa3, #e63956 60%, #a3122b);
     box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 -4px 8px rgba(0,0,0,0.25);
   }
@@ -142,7 +143,33 @@
   }
   .card h1 { font-size: 40px; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px;
     background: linear-gradient(90deg, #ff5e7a, #ffb347, #7CFC98);
-    -webkit-background-clip: text; background-clip: text; color: transparent; }
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(255,94,122,0.45)); }
+  /* Merge-ladder dots under the menu title: the 11 tiers, cherry to
+     watermelon, as code-drawn colour dots (no pictographs, no images). */
+  .tierRow { display: flex; gap: 6px; justify-content: center; align-items: flex-end; margin: 10px 0 2px; }
+  .tierRow span { border-radius: 50%; box-shadow: inset -2px -3px 4px rgba(0,0,0,0.35), 0 2px 4px rgba(0,0,0,0.4); display: inline-block; }
+  /* Level-complete celebration: CSS confetti falling across the overlay
+     (class "play" restarts the animation from showLevelResults). */
+  .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .confetti i { position: absolute; top: -16px; width: 10px; height: 14px; border-radius: 2px; opacity: 0; }
+  .confetti.play i { animation: confettiFall 1.8s ease-in forwards; }
+  .confetti i:nth-child(1) { left: 5%; background: #ff5e7a; animation-delay: 0s; }
+  .confetti i:nth-child(2) { left: 13%; background: #ffd166; animation-delay: 0.08s; animation-duration: 2s; }
+  .confetti i:nth-child(3) { left: 21%; background: #7CFC98; animation-delay: 0.16s; }
+  .confetti i:nth-child(4) { left: 29%; background: #4aa8e0; animation-delay: 0.04s; animation-duration: 1.6s; }
+  .confetti i:nth-child(5) { left: 37%; background: #ff8c1a; animation-delay: 0.2s; }
+  .confetti i:nth-child(6) { left: 45%; background: #9b5de5; animation-delay: 0.12s; animation-duration: 2.1s; }
+  .confetti i:nth-child(7) { left: 53%; background: #ffd60a; animation-delay: 0s; animation-duration: 1.7s; }
+  .confetti i:nth-child(8) { left: 61%; background: #ff4d6d; animation-delay: 0.24s; }
+  .confetti i:nth-child(9) { left: 69%; background: #3ed6a4; animation-delay: 0.1s; animation-duration: 1.9s; }
+  .confetti i:nth-child(10) { left: 77%; background: #ffb347; animation-delay: 0.18s; }
+  .confetti i:nth-child(11) { left: 85%; background: #f4c542; animation-delay: 0.06s; animation-duration: 2s; }
+  .confetti i:nth-child(12) { left: 93%; background: #2fae4e; animation-delay: 0.22s; }
+  .confetti i:nth-child(13) { left: 33%; background: #ff8fa3; animation-delay: 0.28s; animation-duration: 1.6s; }
+  .confetti i:nth-child(14) { left: 57%; background: #c39bf5; animation-delay: 0.14s; }
+  @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(580px) rotate(540deg); opacity: 0.9; } }
+  #levelOverlay .card { box-shadow: 0 0 0 3px rgba(255,209,102,0.55), 0 12px 40px rgba(0,0,0,0.6); }
   .card h2 { font-size: 30px; font-weight: 900; margin-bottom: 8px; }
   .card p { font-size: 15px; color: #d9c2f0; margin: 8px 0; line-height: 1.45; }
   .card .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
@@ -169,7 +196,7 @@
       <div class="stat"><div class="lbl">Score</div><div class="val" id="hudScore">0</div></div>
       <div class="stat"><div class="lbl">Best</div><div class="val" id="hudBest">0</div></div>
       <div class="stat"><div class="lbl">Level</div><div class="val" id="hudLevel">1</div></div>
-      <div class="stat"><div class="lbl">&#129689; Coins</div><div class="val" id="hudCoins">0</div></div>
+      <div class="stat"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b8860b" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b8860b" stroke-width="2"/></svg> Coins</div><div class="val" id="hudCoins">0</div></div>
       <div id="goalWrap">
         <div id="goalText">Goal: <b id="goalScore">100</b> pts &nbsp;&bull;&nbsp; Rank: <b id="goalRank">Rookie</b></div>
         <div id="goalBar"><div id="goalFill"></div></div>
@@ -177,21 +204,22 @@
     </div>
     <div class="panel" id="leftPanel">
       <div class="panelTitle">Next Fruit</div>
-      <div id="nextFruit">&#127826;</div>
+      <canvas id="nextFruit" width="148" height="148" aria-label="Next fruit preview"></canvas>
       <div id="nextFruitName">Cherry</div>
       <div class="panelTitle" id="comboLabel">Combo: &times;1</div>
     </div>
     <div class="panel" id="rightPanel">
-      <button class="btn ghost small" id="btnPause" type="button">&#9208; Pause</button>
-      <button class="btn ghost small" id="btnRestart" type="button">&#8635; Restart</button>
-      <button class="btn ghost small" id="btnSound" type="button">&#128266; Sound: On</button>
-      <button class="btn ghost small" id="btnMenu" type="button">&#127968; Menu</button>
+      <button class="btn ghost small" id="btnPause" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg> Pause</button>
+      <button class="btn ghost small" id="btnRestart" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg> Restart</button>
+      <button class="btn ghost small" id="btnSound" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Sound: On</button>
+      <button class="btn ghost small" id="btnMenu" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z" fill="currentColor"/></svg> Menu</button>
     </div>
     <div id="comboBadge"></div>
     <div id="tutorialBar" class="hidden"><span id="tutorialText"></span><button id="btnSkipTutorial" type="button">Skip &times;</button></div>
     <div id="hintBar">Move the dropper, tap to drop &mdash; match two same fruits to merge!</div>
 
     <div class="overlay hidden" id="levelOverlay">
+      <div class="confetti" id="levelConfetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="card">
         <h2 id="levelResultTitle">LEVEL 1 COMPLETE!</h2>
         <div class="bigScore" id="levelResultScore">+0</div>
@@ -201,7 +229,7 @@
           <div class="chip"><div class="lbl">Best Combo</div><div class="val" id="levelResultCombo">&times;1</div></div>
         </div>
         <p id="levelResultNext"></p>
-        <button class="btn green" id="btnNextLevel" type="button">&#9654; Next Level</button>
+        <button class="btn green" id="btnNextLevel" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> Next Level</button>
       </div>
     </div>
 
@@ -209,18 +237,19 @@
       <div class="card">
         <h1>FRUIT MERGE DROP</h1>
         <p>Drop fruits, merge matching pairs, grow the mighty Watermelon!</p>
+        <div class="tierRow" title="Merge ladder: cherry to watermelon"><span style="width:10px;height:10px;background:#e63956" title="Cherry"></span><span style="width:11px;height:11px;background:#ff4d6d" title="Strawberry"></span><span style="width:12px;height:12px;background:#9b5de5" title="Grape"></span><span style="width:13px;height:13px;background:#ff8c1a" title="Orange"></span><span style="width:15px;height:15px;background:#ffd60a" title="Lemon"></span><span style="width:16px;height:16px;background:#ff3b30" title="Apple"></span><span style="width:18px;height:18px;background:#a8d94a" title="Pear"></span><span style="width:19px;height:19px;background:#ffb3a0" title="Peach"></span><span style="width:21px;height:21px;background:#f4c542" title="Pineapple"></span><span style="width:23px;height:23px;background:#3ed6a4" title="Melon"></span><span style="width:26px;height:26px;background:#2fae4e" title="Watermelon"></span></div>
         <div id="dailyBonus" class="hidden">
           <span id="dailyBonusText"></span>
-          <button class="btn blue" id="btnClaimDaily" type="button">&#127873; Claim Daily Bonus</button>
+          <button class="btn blue" id="btnClaimDaily" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="1" fill="currentColor"/><rect x="11" y="11" width="2" height="9" fill="#fff" opacity="0.7"/><rect x="4" y="7" width="16" height="4" fill="currentColor"/><rect x="11" y="7" width="2" height="4" fill="#fff" opacity="0.7"/></svg> Claim Daily Bonus</button>
         </div>
         <div class="row">
           <div class="chip"><div class="lbl">Best Score</div><div class="val" id="menuBestScore">0</div></div>
           <div class="chip"><div class="lbl">Best Level</div><div class="val" id="menuBestLevel">1</div></div>
-          <div class="chip"><div class="lbl">Daily Streak</div><div class="val" id="menuStreak">&#128293; 0-day streak</div></div>
-          <div class="chip"><div class="lbl">&#129689; Coins</div><div class="val" id="menuCoins">0</div></div>
+          <div class="chip"><div class="lbl">Daily Streak</div><div class="val" id="menuStreak">0-day streak</div></div>
+          <div class="chip"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b8860b" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b8860b" stroke-width="2"/></svg> Coins</div><div class="val" id="menuCoins">0</div></div>
         </div>
         <p id="menuRank">Rank: Rookie &mdash; reach level 3 to become a Pro!</p>
-        <button class="btn" id="btnPlay" type="button">&#9654; Play</button>
+        <button class="btn" id="btnPlay" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> Play</button>
         <p id="menuBest" style="margin-top:12px;">Best score: 0</p>
       </div>
     </div>
@@ -233,8 +262,8 @@
           <div class="chip"><div class="lbl">Level</div><div class="val" id="pauseLevel">1</div></div>
           <div class="chip"><div class="lbl">Coins</div><div class="val" id="pauseCoins">0</div></div>
         </div>
-        <button class="btn" id="btnResume" type="button">&#9654; Resume</button>
-        <button class="btn blue" id="btnRestartPause" type="button">&#8635; Restart</button>
+        <button class="btn" id="btnResume" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> Resume</button>
+        <button class="btn blue" id="btnRestartPause" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg> Restart</button>
       </div>
     </div>
 
@@ -242,7 +271,7 @@
       <div class="card">
         <h2>Game Over</h2>
         <p>The fruit pile crossed the danger line!</p>
-        <div><span id="newBestBadge" class="hidden">&#9733; NEW BEST! &#9733;</span></div>
+        <div><span id="newBestBadge" class="hidden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd166"/></svg> NEW BEST! <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd166"/></svg></span></div>
         <div class="bigScore" id="finalScore">0</div>
         <div class="row">
           <div class="chip"><div class="lbl">Best</div><div class="val" id="finalBest">0</div></div>
@@ -250,8 +279,8 @@
           <div class="chip"><div class="lbl">Level</div><div class="val" id="finalLevel">1</div></div>
           <div class="chip"><div class="lbl">Best Combo</div><div class="val" id="finalCombo">&times;1</div></div>
         </div>
-        <button class="btn" id="btnPlayAgain" type="button">&#9654; Retry</button>
-        <button class="btn blue" id="btnMenuOver" type="button">&#127968; Menu</button>
+        <button class="btn" id="btnPlayAgain" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> Retry</button>
+        <button class="btn blue" id="btnMenuOver" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z" fill="currentColor"/></svg> Menu</button>
       </div>
     </div>
 
@@ -261,17 +290,17 @@
 "use strict";
 // __PURE_LOGIC_START__
 var FRUITS = [
-  { name: "Cherry",     emoji: "\uD83C\uDF52", color: "#e63956", dark: "#a3122b", light: "#ff8fa3", r: 12, score: 1 },
-  { name: "Strawberry", emoji: "\uD83C\uDF53", color: "#ff4d6d", dark: "#b3123a", light: "#ff9db0", r: 16, score: 3 },
-  { name: "Grape",      emoji: "\uD83C\uDF47", color: "#9b5de5", dark: "#5f2ea6", light: "#c39bf5", r: 20, score: 6 },
-  { name: "Orange",     emoji: "\uD83C\uDF4A", color: "#ff8c1a", dark: "#b35c00", light: "#ffb347", r: 25, score: 10 },
-  { name: "Lemon",      emoji: "\uD83C\uDF4B", color: "#ffd60a", dark: "#b89a00", light: "#ffe97a", r: 30, score: 15 },
-  { name: "Apple",      emoji: "\uD83C\uDF4E", color: "#ff3b30", dark: "#a3160e", light: "#ff8a80", r: 36, score: 21 },
-  { name: "Pear",       emoji: "\uD83C\uDF50", color: "#a8d94a", dark: "#5f8a1a", light: "#d4f08a", r: 42, score: 28 },
-  { name: "Peach",      emoji: "\uD83C\uDF51", color: "#ffb3a0", dark: "#d96a4e", light: "#ffd9cc", r: 48, score: 36 },
-  { name: "Pineapple",  emoji: "\uD83C\uDF4D", color: "#f4c542", dark: "#a67c00", light: "#ffe08a", r: 55, score: 45 },
-  { name: "Melon",      emoji: "\uD83C\uDF48", color: "#3ed6a4", dark: "#1a7a58", light: "#8df0cd", r: 63, score: 55 },
-  { name: "Watermelon", emoji: "\uD83C\uDF49", color: "#2fae4e", dark: "#166b2c", light: "#7CFC98", r: 72, score: 66 }
+  { name: "Cherry",     color: "#e63956", dark: "#a3122b", light: "#ff8fa3", r: 12, score: 1 },
+  { name: "Strawberry", color: "#ff4d6d", dark: "#b3123a", light: "#ff9db0", r: 16, score: 3 },
+  { name: "Grape",      color: "#9b5de5", dark: "#5f2ea6", light: "#c39bf5", r: 20, score: 6 },
+  { name: "Orange",     color: "#ff8c1a", dark: "#b35c00", light: "#ffb347", r: 25, score: 10 },
+  { name: "Lemon",      color: "#ffd60a", dark: "#b89a00", light: "#ffe97a", r: 30, score: 15 },
+  { name: "Apple",      color: "#ff3b30", dark: "#a3160e", light: "#ff8a80", r: 36, score: 21 },
+  { name: "Pear",       color: "#a8d94a", dark: "#5f8a1a", light: "#d4f08a", r: 42, score: 28 },
+  { name: "Peach",      color: "#ffb3a0", dark: "#d96a4e", light: "#ffd9cc", r: 48, score: 36 },
+  { name: "Pineapple",  color: "#f4c542", dark: "#a67c00", light: "#ffe08a", r: 55, score: 45 },
+  { name: "Melon",      color: "#3ed6a4", dark: "#1a7a58", light: "#8df0cd", r: 63, score: 55 },
+  { name: "Watermelon", color: "#2fae4e", dark: "#166b2c", light: "#7CFC98", r: 72, score: 66 }
 ];
 var GRAVITY = 1400;       // px / s^2
 var RESTITUTION = 0.25;   // wall / floor bounce
@@ -365,6 +394,24 @@ function popScaleFor(f, B) {
   var maxPop = Math.min((f.x - B.left) / f.r, (B.right - f.x) / f.r, (B.floor - f.y) / f.r);
   return clamp(pop, 1, Math.max(1, maxPop));
 }
+// Directional draw scale for a fruit: the merge pop (wide + squashed,
+// easing back to a circle) combined with the landing squash factor, all
+// clamped so the DRAWN ellipse never leaves the container. Pure: testable
+// like popScaleFor. popX/popY default to the uniform pop; sq (<1) is the
+// landing squash (vertical) with a half-strength horizontal widening.
+function drawScaleFor(f, B) {
+  B = B || CONTAINER;
+  var s = popScaleFor(f, B); // max uniform scale allowed by walls/floor
+  var px = (f.popX && f.popX > 1) ? f.popX : ((f.pop && f.pop > 1) ? f.pop : 1);
+  var py = (f.popY && f.popY > 0) ? f.popY : ((f.pop && f.pop > 1) ? f.pop : 1);
+  var sq = (f.sq && f.sq > 0 && f.sq < 1) ? f.sq : 1;
+  var sx = Math.min(px, s) * (1 + (1 - sq) * 0.5);
+  var sy = Math.min(py, s) * sq;
+  // Re-clamp after the squash widening (a flat fruit is wider).
+  sx = Math.min(sx, Math.max(1, (f.x - B.left) / f.r), Math.max(1, (B.right - f.x) / f.r));
+  sy = Math.min(sy, Math.max(1, (B.floor - f.y) / f.r));
+  return { x: sx, y: sy };
+}
 // Pairs of same-tier, touching fruits that should merge (greedy, no fruit twice).
 function findMergingPairs(fruits) {
   var used = {}, pairs = [];
@@ -395,9 +442,12 @@ function stepPhysics(fruits, dt, B) {
     if (f.x - f.r < B.left) { f.x = B.left + f.r; f.vx = Math.abs(f.vx) * RESTITUTION; }
     if (f.x + f.r > B.right) { f.x = B.right - f.r; f.vx = -Math.abs(f.vx) * RESTITUTION; }
     if (f.y + f.r > B.floor) {
+      var impactVy = f.vy;
       f.y = B.floor - f.r;
       f.vy = Math.abs(f.vy) > 40 ? -f.vy * RESTITUTION : 0;
       f.vx *= 0.98;
+      // Visual landing squash (decays in stepGame) — physics untouched.
+      if (impactVy > 350) f.sq = 0.8;
     }
     if (f.y - f.r < B.top - 60) { f.y = B.top - 60 + f.r; if (f.vy < 0) f.vy = 0; }
   }
@@ -608,9 +658,17 @@ var AudioSys = {
       o.start(); o.stop(ac.currentTime + (dur || 0.12));
     } catch (e) {}
   },
-  drop: function () { this.beep(320, 0.08, "sine", 0.10); },
-  merge: function (tier) { this.beep(440 + tier * 40, 0.14, "triangle", 0.14); },
-  levelUp: function () { var self = this; this.beep(523, 0.12, "triangle", 0.14); setTimeout(function () { self.beep(659, 0.12, "triangle", 0.14); }, 110); setTimeout(function () { self.beep(784, 0.2, "triangle", 0.14); }, 220); },
+  drop: function () { this.beep(280, 0.06, "sine", 0.08); },
+  merge: function (tier, combo) {
+    // Two-note pop: base note + a higher chime pitched up with the combo.
+    var base = 440 + tier * 40;
+    var lift = 1 + Math.max(0, (combo || 1) - 1) * 0.05;
+    this.beep(base, 0.12, "triangle", 0.14);
+    var self = this;
+    setTimeout(function () { self.beep(base * 1.5 * lift, 0.12, "triangle", 0.12); }, 70);
+  },
+  click: function () { this.beep(880, 0.04, "sine", 0.06); },
+  levelUp: function () { var self = this; this.beep(523, 0.12, "triangle", 0.14); setTimeout(function () { self.beep(659, 0.12, "triangle", 0.14); }, 110); setTimeout(function () { self.beep(784, 0.2, "triangle", 0.14); }, 220); setTimeout(function () { self.beep(1047, 0.22, "triangle", 0.14); }, 330); },
   over: function () { this.beep(196, 0.35, "sawtooth", 0.10); }
 };
 
@@ -652,6 +710,7 @@ var G = {
   resultKind: "", // "level" | "over" while in results
   fruits: [],
   dropperX: 480,
+  dropTarget: 480, // pointer moves set a target; the dropper glides to it
   current: 0,
   next: 0,
   score: 0,
@@ -689,8 +748,13 @@ function updateHUD() {
   $("goalRank").textContent = rankForLevel(Math.max(G.level, SAVE.bestLevel));
   $("goalFill").style.width = clamp(Math.round(G.score / levelTarget(G.level) * 100), 0, 100) + "%";
   var nf = FRUITS[G.next];
-  $("nextFruit").textContent = nf.emoji;
-  $("nextFruit").style.background = "radial-gradient(circle at 35% 30%, " + nf.light + ", " + nf.color + " 60%, " + nf.dark + ")";
+  // Next-fruit preview is a code-drawn mini fruit on a small canvas
+  // (no pictographs anywhere in the game).
+  var nc = $("nextFruit");
+  try {
+    var nctx = nc.getContext("2d");
+    if (nctx) { nctx.clearRect(0, 0, 148, 148); drawMiniFruit(nctx, G.next); }
+  } catch (e) {}
   $("nextFruitName").textContent = nf.name;
   $("comboLabel").textContent = "Combo: \u00d7" + G.combo;
   $("comboBadge").textContent = G.combo >= 2 ? "COMBO \u00d7" + G.combo + "!" : "";
@@ -699,7 +763,7 @@ function updateMenu() {
   $("menuBestScore").textContent = String(SAVE.best);
   $("menuBestLevel").textContent = String(SAVE.bestLevel);
   $("menuCoins").textContent = String(SAVE.coins);
-  $("menuStreak").textContent = "\uD83D\uDD25 " + SAVE.dailyStreak + "-day streak";
+  $("menuStreak").innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 6 8 6 13a6 6 0 0 0 12 0C18 8 12 2 12 2z" fill="#ff8c1a"/></svg> ' + SAVE.dailyStreak + "-day streak";
   $("menuBest").textContent = "Best score: " + SAVE.best;
   var bestRank = rankForLevel(SAVE.bestLevel);
   var nextRank = SAVE.bestLevel >= 12 ? "" : (" \u2014 reach level " + (SAVE.bestLevel < 3 ? 3 : (SAVE.bestLevel < 5 ? 5 : (SAVE.bestLevel < 8 ? 8 : 12))) + " to become a " + rankForLevel(SAVE.bestLevel < 3 ? 3 : (SAVE.bestLevel < 5 ? 5 : (SAVE.bestLevel < 8 ? 8 : 12))) + "!");
@@ -755,6 +819,7 @@ function startGame() {
   G.overMs = 0; G.particles = []; G.burst = []; G.flashes = [];
   G.settling = false; G.shake = 0;
   G.dropperX = 480;
+  G.dropTarget = 480;
   G.current = nextFruitTierWith(rng); G.next = nextFruitTierWith(rng);
   setScene("playing");
   startTutorial();
@@ -799,18 +864,22 @@ function applyMergeEvents(events, nowMs) {
     var c = ev.coins;
     SAVE.coins += c; G.coinsEarned += c;
     G.particles.push({ x: ev.x, y: ev.y, text: "+" + pts, life: 900, born: nowMs });
-    // Juice, layered within ~100ms of the merge: sound + pop overshoot +
-    // particle burst + flash ring + score popup + tiny shake.
+    // Juice, layered within ~100ms of the merge: two-note pop sound +
+    // directional squash-and-stretch pop + richer particle burst + an
+    // expanding flash ring + a rising score popup + tiny shake.
     // Shake / burst / flash / pop are all gated behind prefers-reduced-motion.
-    AudioSys.merge(ev.newTier);
+    AudioSys.merge(ev.newTier, G.combo);
     if (!REDUCED) {
-      if (ev.fruit) ev.fruit.pop = 1.45; // ease-out-back pop, decays in stepGame
+      // Directional merge pop: wide + squashed, easing back to a circle.
+      if (ev.fruit) { ev.fruit.pop = 1.45; ev.fruit.popX = 1.32; ev.fruit.popY = 0.82; }
       G.flashes.push({ x: ev.x, y: ev.y, tier: ev.newTier, born: nowMs });
       G.shake = Math.min(6, G.shake + 2 + ev.newTier * 0.3);
-      for (var b = 0; b < 8; b++) {
-        var ang = (b / 8) * Math.PI * 2 + ev.newTier;
-        G.burst.push({ x: ev.x, y: ev.y, vx: Math.cos(ang) * 160, vy: Math.sin(ang) * 160 - 40,
-          life: 450, born: nowMs, color: FRUITS[ev.newTier].color });
+      for (var b = 0; b < 14; b++) {
+        var ang = (b / 14) * Math.PI * 2 + ev.newTier;
+        var spd = 130 + (b % 4) * 45;
+        var col = (b % 3 === 0) ? "#ffffff" : ((b % 3 === 1) ? FRUITS[ev.newTier].light : FRUITS[ev.newTier].color);
+        G.burst.push({ x: ev.x, y: ev.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 60,
+          life: 450 + (b % 3) * 120, born: nowMs, color: col, size: (b % 4 === 0) ? 5.5 : 3.5 });
       }
     }
     if (G.combo >= 2) announce("Combo times " + G.combo + "! Plus " + pts + " points.");
@@ -836,6 +905,9 @@ function showLevelResults() {
   $("levelResultCombo").textContent = "\u00d7" + G.bestCombo;
   $("levelResultNext").textContent = "Next level goal: " + levelTarget(G.level + 1) + " points. Drops get a little faster!";
   show($("levelOverlay"));
+  // Restart the CSS confetti celebration (class toggle re-runs the fall).
+  var cf = $("levelConfetti");
+  if (cf) { cf.classList.remove("play"); void cf.offsetWidth; cf.classList.add("play"); }
   announce("Level " + G.level + " complete! Bonus plus " + bonus + " points.");
   AudioSys.levelUp();
   updateHUD();
@@ -846,6 +918,8 @@ function continueLevel() {
   SAVE.bestLevel = Math.max(SAVE.bestLevel, G.level);
   persistSave();
   hide($("levelOverlay"));
+  var cf = $("levelConfetti");
+  if (cf) cf.classList.remove("play");
   G.combo = 1; G.lastMergeAt = null;
   setScene("playing");
   updateHUD();
@@ -873,8 +947,8 @@ var keysDown = new Set();
 function readKeys(dtMs) {
   var dt = dtMs / 1000;
   if (G.state === "playing") {
-    if (keysDown.has("ArrowLeft")) { G.dropperX = clamp(G.dropperX - 420 * dt, CONTAINER.left + 14, CONTAINER.right - 14); advanceTutorial(0); }
-    if (keysDown.has("ArrowRight")) { G.dropperX = clamp(G.dropperX + 420 * dt, CONTAINER.left + 14, CONTAINER.right - 14); advanceTutorial(0); }
+    if (keysDown.has("ArrowLeft")) { G.dropperX = clamp(G.dropperX - 420 * dt, CONTAINER.left + 14, CONTAINER.right - 14); G.dropTarget = G.dropperX; advanceTutorial(0); }
+    if (keysDown.has("ArrowRight")) { G.dropperX = clamp(G.dropperX + 420 * dt, CONTAINER.left + 14, CONTAINER.right - 14); G.dropTarget = G.dropperX; advanceTutorial(0); }
     if (keysDown.has(" ") || keysDown.has("Enter")) {
       if (!G.spaceHeld) { G.spaceHeld = true; dropCurrent(); }
     } else G.spaceHeld = false;
@@ -896,6 +970,12 @@ function stepGame(dtMs, nowMs) {
   var now = (nowMs === undefined ? Date.now() : nowMs);
   readKeys(dtMs); // input is read inside update, never in the handler
   if (G.state !== "playing") return; // readKeys may have paused / restarted
+  // Dropper easing: pointer moves set a target, the dropper glides to it
+  // (pointerdown snaps it, so click-drops stay exact).
+  if (G.dropTarget !== undefined && G.dropTarget !== G.dropperX) {
+    G.dropperX += (G.dropTarget - G.dropperX) * Math.min(1, (dtMs / 1000) * 18);
+    if (Math.abs(G.dropTarget - G.dropperX) < 0.5) G.dropperX = G.dropTarget;
+  }
   var res = stepPhysics(G.fruits, dtMs / 1000, CONTAINER);
   applyMergeEvents(res.events, now);
   if (G.state !== "playing") return; // level-complete may have fired
@@ -914,6 +994,12 @@ function stepGame(dtMs, nowMs) {
     var fr = G.fruits[q];
     if (fr.pop && fr.pop > 1) fr.pop = 1 + (fr.pop - 1) * 0.86;
     if (fr.pop && fr.pop < 1.01) fr.pop = 1;
+    if (fr.popX && fr.popX > 1) fr.popX = 1 + (fr.popX - 1) * 0.86;
+    if (fr.popX && fr.popX < 1.01) fr.popX = 1;
+    if (fr.popY && fr.popY !== 1) fr.popY = 1 + (fr.popY - 1) * 0.86;
+    if (fr.popY && Math.abs(fr.popY - 1) < 0.01) fr.popY = 1;
+    if (fr.sq && fr.sq < 1) fr.sq = 1 - (1 - fr.sq) * 0.82;
+    if (fr.sq && fr.sq > 0.99) fr.sq = 1;
   }
   var dtS = dtMs / 1000;
   for (var b = 0; b < G.burst.length; b++) {
@@ -956,13 +1042,12 @@ function loop(ts) {
 // ---- rendering (Canvas 2D, all art drawn in code) ----
 function drawFruit(f) {
   var info = FRUITS[f.tier];
-  // Pop overshoot: merged fruits briefly draw larger, easing back to 1.
-  // popScaleFor clamps the overshoot so the drawn circle never leaves
-  // the container (a full 1.45x pop at a wall would draw past it).
-  var pop = popScaleFor(f, CONTAINER);
+  // Directional squash-and-stretch: merge pops are wide + flat, landings
+  // squash vertically — drawScaleFor clamps the ellipse inside the jar.
+  var sc = drawScaleFor(f, CONTAINER);
   ctx.save();
   ctx.translate(f.x, f.y);
-  if (pop !== 1) ctx.scale(pop, pop);
+  ctx.scale(sc.x, sc.y);
   ctx.translate(-f.x, -f.y);
   var g = ctx.createRadialGradient(f.x - f.r * 0.35, f.y - f.r * 0.4, f.r * 0.1, f.x, f.y, f.r);
   g.addColorStop(0, info.light);
@@ -971,6 +1056,9 @@ function drawFruit(f) {
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 2; ctx.stroke();
+  // soft inner shadow along the bottom rim (depth)
+  ctx.strokeStyle = "rgba(0,0,0,0.20)"; ctx.lineWidth = Math.max(2, f.r * 0.1);
+  ctx.beginPath(); ctx.arc(f.x, f.y, f.r - ctx.lineWidth / 2, Math.PI * 0.25, Math.PI * 0.75); ctx.stroke();
   // highlight
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.beginPath(); ctx.ellipse(f.x - f.r * 0.35, f.y - f.r * 0.45, f.r * 0.28, f.r * 0.16, -0.5, 0, Math.PI * 2); ctx.fill();
@@ -980,6 +1068,35 @@ function drawFruit(f) {
     ctx.beginPath(); ctx.ellipse(f.x + f.r * 0.3, f.y - f.r * 0.95, f.r * 0.28, f.r * 0.12, 0.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#7a4a21"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(f.x, f.y - f.r); ctx.lineTo(f.x + 2, f.y - f.r - 6); ctx.stroke();
+  }
+  // per-tier details (visual only — the silhouette stays the circle)
+  if (f.tier === 1) { // strawberry seeds
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    var seeds = [[-0.35, -0.35], [0.3, -0.3], [-0.1, 0.15], [0.35, 0.25], [-0.4, 0.35]];
+    for (var sd = 0; sd < seeds.length; sd++) {
+      ctx.beginPath(); ctx.ellipse(f.x + seeds[sd][0] * f.r, f.y + seeds[sd][1] * f.r, f.r * 0.05, f.r * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (f.tier === 2) { // grape cluster shading
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.beginPath(); ctx.arc(f.x - f.r * 0.3, f.y + f.r * 0.25, f.r * 0.28, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(f.x + f.r * 0.35, f.y + f.r * 0.3, f.r * 0.22, 0, Math.PI * 2); ctx.fill();
+  } else if (f.tier === 4) { // lemon nubs
+    ctx.fillStyle = info.dark;
+    ctx.beginPath(); ctx.ellipse(f.x, f.y - f.r * 0.95, f.r * 0.16, f.r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(f.x, f.y + f.r * 0.95, f.r * 0.16, f.r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (f.tier === 7) { // peach cleft
+    ctx.strokeStyle = "rgba(0,0,0,0.20)"; ctx.lineWidth = Math.max(1.5, f.r * 0.06);
+    ctx.beginPath(); ctx.moveTo(f.x, f.y - f.r * 0.85); ctx.quadraticCurveTo(f.x + f.r * 0.15, f.y, f.x, f.y + f.r * 0.85); ctx.stroke();
+  } else if (f.tier === 8) { // pineapple crosshatch
+    ctx.strokeStyle = "rgba(166,124,0,0.45)"; ctx.lineWidth = 1.5;
+    for (var ch = -1; ch <= 1; ch++) {
+      ctx.beginPath(); ctx.moveTo(f.x - f.r * 0.7, f.y + ch * f.r * 0.45); ctx.lineTo(f.x + f.r * 0.7, f.y + (ch + 1) * f.r * 0.45 - f.r * 0.3); ctx.stroke();
+    }
+  } else if (f.tier === 9) { // melon stripes
+    ctx.strokeStyle = "rgba(26,122,88,0.5)"; ctx.lineWidth = Math.max(2, f.r * 0.07);
+    for (var ms = -1; ms <= 1; ms++) {
+      ctx.beginPath(); ctx.arc(f.x + ms * f.r * 0.4, f.y, f.r * 0.6, -Math.PI * 0.35, Math.PI * 0.35); ctx.stroke();
+    }
   }
   // face
   var er = Math.max(1.5, f.r * 0.09);
@@ -996,6 +1113,36 @@ function drawFruit(f) {
     }
   }
   ctx.restore();
+}
+// Mini fruit preview for the "Next Fruit" panel (2x canvas, code-drawn).
+function drawMiniFruit(c2d, tier) {
+  var info = FRUITS[tier];
+  var cx = 74, cy = 74, r = 60;
+  var g = c2d.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+  g.addColorStop(0, info.light); g.addColorStop(0.55, info.color); g.addColorStop(1, info.dark);
+  c2d.fillStyle = g;
+  c2d.beginPath(); c2d.arc(cx, cy, r, 0, Math.PI * 2); c2d.fill();
+  c2d.strokeStyle = "rgba(0,0,0,0.25)"; c2d.lineWidth = 3; c2d.stroke();
+  c2d.fillStyle = "rgba(255,255,255,0.55)";
+  c2d.beginPath(); c2d.ellipse(cx - r * 0.35, cy - r * 0.45, r * 0.28, r * 0.16, -0.5, 0, Math.PI * 2); c2d.fill();
+  if (tier <= 5 || tier === 8) {
+    c2d.fillStyle = "#2fae4e";
+    c2d.beginPath(); c2d.ellipse(cx + r * 0.3, cy - r * 0.95, r * 0.28, r * 0.12, 0.5, 0, Math.PI * 2); c2d.fill();
+    c2d.strokeStyle = "#7a4a21"; c2d.lineWidth = 3;
+    c2d.beginPath(); c2d.moveTo(cx, cy - r); c2d.lineTo(cx + 3, cy - r - 9); c2d.stroke();
+  }
+  var er = Math.max(2, r * 0.09);
+  c2d.fillStyle = "#26221f";
+  c2d.beginPath(); c2d.arc(cx - r * 0.32, cy - r * 0.1, er, 0, Math.PI * 2); c2d.fill();
+  c2d.beginPath(); c2d.arc(cx + r * 0.32, cy - r * 0.1, er, 0, Math.PI * 2); c2d.fill();
+  c2d.strokeStyle = "#26221f"; c2d.lineWidth = Math.max(2, r * 0.08); c2d.lineCap = "round";
+  c2d.beginPath(); c2d.arc(cx, cy + r * 0.1, r * 0.3, 0.15 * Math.PI, 0.85 * Math.PI); c2d.stroke();
+  if (tier === 10) {
+    c2d.strokeStyle = "rgba(22,107,44,0.55)"; c2d.lineWidth = 5;
+    for (var s = -1; s <= 1; s++) {
+      c2d.beginPath(); c2d.arc(cx + s * r * 0.45, cy, r * 0.55, -Math.PI * 0.4, Math.PI * 0.4); c2d.stroke();
+    }
+  }
 }
 function render() {
   // render() draws only — it never mutates game state (except shake decay
@@ -1024,11 +1171,20 @@ function render() {
   ctx.lineTo(CONTAINER.right, CONTAINER.floor);
   ctx.lineTo(CONTAINER.right, CONTAINER.top);
   ctx.stroke();
-  // danger line
-  ctx.strokeStyle = "#ff3b30"; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+  // danger line — pulses red while the pile is above it (G.overMs > 0).
+  var dangerPulse = 0;
+  if (G.overMs > 0) dangerPulse = 0.5 + 0.5 * Math.sin(Date.now() / 90);
+  if (dangerPulse > 0) {
+    ctx.fillStyle = "rgba(255,59,48," + (0.06 + 0.08 * dangerPulse).toFixed(3) + ")";
+    ctx.fillRect(CONTAINER.left, CONTAINER.top, CONTAINER.right - CONTAINER.left, DANGER_Y - CONTAINER.top);
+  }
+  ctx.strokeStyle = dangerPulse > 0
+    ? "rgba(255,59,48," + (0.65 + 0.35 * dangerPulse).toFixed(3) + ")"
+    : "#ff3b30";
+  ctx.lineWidth = 3 + dangerPulse * 3; ctx.setLineDash([10, 8]);
   ctx.beginPath(); ctx.moveTo(CONTAINER.left, DANGER_Y); ctx.lineTo(CONTAINER.right, DANGER_Y); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "#ff8a80"; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "left";
+  ctx.fillStyle = dangerPulse > 0 ? "#ffb3ad" : "#ff8a80"; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "left";
   ctx.fillText("DANGER", CONTAINER.left + 6, DANGER_Y - 6);
   // dropper: guide line + current fruit preview
   if (G.state === "playing" || G.state === "paused") {
@@ -1046,25 +1202,32 @@ function render() {
   }
   // fruits
   for (var i = 0; i < G.fruits.length; i++) drawFruit(G.fruits[i]);
-  // merge flashes
+  // merge flashes — expanding shockwave rings that fade over 500 ms
   for (var j = 0; j < G.flashes.length; j++) {
     var fl = G.flashes[j];
-    ctx.strokeStyle = "rgba(255,209,102,0.9)"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(fl.x, fl.y, FRUITS[fl.tier].r + 6, 0, Math.PI * 2); ctx.stroke();
+    var fAge = Date.now() - fl.born;
+    var ft = Math.min(1, fAge / 500);
+    ctx.strokeStyle = "rgba(255,209,102," + (0.9 * (1 - ft)).toFixed(3) + ")";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(fl.x, fl.y, FRUITS[fl.tier].r + 6 + ft * 26, 0, Math.PI * 2); ctx.stroke();
   }
-  // score popups
+  // score popups — rise and fade over their 900 ms life
   ctx.textAlign = "center";
   for (var k = 0; k < G.particles.length; k++) {
     var p = G.particles[k];
+    var pAge = Date.now() - p.born;
+    var pt = Math.min(1, pAge / p.life);
+    ctx.globalAlpha = Math.max(0, 1 - pt);
     ctx.fillStyle = "#ffd166"; ctx.font = "bold 20px system-ui, sans-serif";
-    ctx.fillText(p.text, p.x, p.y - 10);
+    ctx.fillText(p.text, p.x, p.y - 10 - pt * 36);
   }
+  ctx.globalAlpha = 1;
   ctx.textAlign = "left";
   // merge burst particles
   for (var b2 = 0; b2 < G.burst.length; b2++) {
     var bp = G.burst[b2];
     ctx.fillStyle = bp.color;
-    ctx.beginPath(); ctx.arc(bp.x, bp.y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.size || 4, 0, Math.PI * 2); ctx.fill();
   }
   // menu backdrop fruits when idle
   if (G.state === "menu") {
@@ -1087,11 +1250,13 @@ canvas.addEventListener("pointerdown", function (e) {
   pointerDown = true;
   if (G.state !== "playing") return;
   G.dropperX = clamp(canvasX(e.clientX), CONTAINER.left + 14, CONTAINER.right - 14);
+  G.dropTarget = G.dropperX; // pointerdown snaps the dropper (exact drops)
   dropCurrent();
 });
 canvas.addEventListener("pointermove", function (e) {
   if (G.state !== "playing") return;
-  G.dropperX = clamp(canvasX(e.clientX), CONTAINER.left + 14, CONTAINER.right - 14);
+  // Pointer moves set a target; stepGame glides the dropper to it.
+  G.dropTarget = clamp(canvasX(e.clientX), CONTAINER.left + 14, CONTAINER.right - 14);
   advanceTutorial(0);
 });
 canvas.addEventListener("pointerup", function () { pointerDown = false; });
@@ -1126,10 +1291,14 @@ function goMenu() {
   setScene("menu");
   updateHUD(); render();
 }
+function soundIconHTML(muted) {
+  if (muted) return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+}
 function setMuted(m) {
   SAVE.muted = m;
   persistSave();
-  $("btnSound").textContent = m ? "\uD83D\uDD07 Sound: Off" : "\uD83D\uDD0A Sound: On";
+  $("btnSound").innerHTML = soundIconHTML(m) + (m ? " Sound: Off" : " Sound: On");
 }
 
 // ---- wiring ----
@@ -1145,6 +1314,10 @@ $("btnMenuOver").addEventListener("click", goMenu);
 $("btnSound").addEventListener("click", function () { setMuted(!SAVE.muted); });
 $("btnClaimDaily").addEventListener("click", claimDailyBonus);
 $("btnSkipTutorial").addEventListener("click", endTutorial);
+// Soft click sound on any button (respects mute via AudioSys.ensure).
+document.addEventListener("click", function (e) {
+  try { if (e.target && e.target.closest && e.target.closest("button")) AudioSys.click(); } catch (err) {}
+});
 setMuted(SAVE.muted);
 updateMenu();
 updateHUD();
@@ -1163,7 +1336,7 @@ window.__FruitMergeTest = {
   comboMultiplier: comboMultiplier, comboScore: comboScore,
   rankForLevel: rankForLevel, dateStr: dateStr, dateDiffDays: dateDiffDays,
   isDailyAvailable: isDailyAvailable, dailyStreakOnClaim: dailyStreakOnClaim, dailyReward: dailyReward,
-  makeFruit: makeFruit, stepPhysics: stepPhysics, findMergingPairs: findMergingPairs, popScaleFor: popScaleFor, clamp: clamp,
+  makeFruit: makeFruit, stepPhysics: stepPhysics, findMergingPairs: findMergingPairs, popScaleFor: popScaleFor, drawScaleFor: drawScaleFor, clamp: clamp,
   aboveDangerFruits: aboveDangerFruits, isGameOverReady: isGameOverReady, isSettled: isSettled,
   makeDefaultSave: makeDefaultSave, validateSave: validateSave, migrateSave: migrateSave,
   loadSaveFrom: loadSaveFrom, persistSaveTo: persistSaveTo,
@@ -1172,7 +1345,7 @@ window.__FruitMergeTest = {
   continueLevel: continueLevel, gameOver: gameOver, claimDailyBonus: claimDailyBonus,
   checkDailyBonus: checkDailyBonus, endTutorial: endTutorial, pauseGame: pauseGame,
   resumeGame: resumeGame, goMenu: goMenu, setMuted: setMuted, updateHUD: updateHUD, updateMenu: updateMenu,
-  setScene: setScene, AudioSys: AudioSys
+  setScene: setScene, AudioSys: AudioSys, render: render, drawMiniFruit: drawMiniFruit
 };
 </script>
 <div id="aibg-badge" style="position:fixed;right:10px;bottom:10px;z-index:9999"><a href="https://aibuiltgames.com/?ref=badge" target="_blank" title="Featured on AIBuiltGames.com"><img src="https://aibuiltgames.com/assets/aibuiltgames-badge-light.svg" alt="Featured on AIBuiltGames.com" width="230" height="56"></a></div><script>try{if(document.referrer&&document.referrer.indexOf("aibuiltgames.com")===-1){var b=document.getElementById("aibg-badge");if(b)b.style.display="none";}}catch(e){}</script></body>
